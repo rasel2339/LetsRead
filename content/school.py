@@ -60,8 +60,8 @@ def fill(qs, gens, n=N):
         seen.add(k); qs.append(q)
     assert len(qs)>=n, (len(qs), gens)
     return qs[:n]
-def lesson(id,title,e,qs,sub=""):
-    assert len(qs)==N, (id,len(qs))
+def lesson(id,title,e,qs,sub="",n=N):
+    assert len(qs)==n, (id,len(qs))
     return {"id":id,"title":title,"e":e,"sub":sub,"q":qs}
 
 # ======================================================================= word banks
@@ -747,7 +747,9 @@ LADY={"id":"ladybug","title":"The Grouchy Ladybug","sub":"Story questions","e":"
   [g_clock,g_clock,g_size,g_size3],
   [("Who Is in the Story?","🍃","Sharing and manners"),("What Happens?","🐋","Story order"),("Time and Size","🕐","Telling the time, big and small")])}
 
-SCHOOL=[ENG,WB,SPELL,GRUF,CAT,WILD,LADY]
+import maths
+MATHS=maths.build_maths(mcq,seq,fill,lesson)
+SCHOOL=[ENG,MATHS,WB,SPELL,GRUF,CAT,WILD,LADY]
 
 def speech(q):
     """The parts the voice says for a question."""
