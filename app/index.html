@@ -524,7 +524,9 @@ body:not(.inapp) .navtrail{display:none}
     <div class="shead">App Updates</div>
     <div class="list">
       <div class="row"><span class="grow">Version</span><span class="val" id="appVer"></span></div>
-      <a class="row tinted" id="updGet" hidden href="#">Download Update</a>
+      <button class="row tinted" id="updGet" hidden>Update Now</button>
+      <div class="row stack" id="updProg" hidden><div class="lbar" style="margin:0"><div id="updBar" style="width:0"></div></div></div>
+      <a class="row tinted" id="updWeb" hidden href="#">Download in the Browser Instead</a>
       <button class="row tinted" id="updCheck">Check for Updates</button>
     </div>
     <div class="sfoot" id="updMsg">After the update downloads, tap it and choose Install. Stars and progress stay.</div>
@@ -1452,6 +1454,9 @@ async function finishLesson(){
 const APP_VER = "/*APPVER*/", APP_CODE = +"/*APPCODE*/"||0;
 const UPD_JSON = "https://raw.githubusercontent.com/rasel2339/letsread/main/version.json";
 const UPD_APK  = "https://github.com/rasel2339/letsread/raw/main/LetsRead.apk";
+const UPD_RAW  = "https://raw.githubusercontent.com/rasel2339/letsread/main/LetsRead.apk";
+let updInfo=null;
+const canSelfUpdate = () => !!(window.AndroidApp && AndroidApp.install);
 async function checkUpdate(manual){
   if(!APP_CODE){ $("#updSec").hidden=true; return; }
   $("#appVer").textContent=APP_VER;
@@ -1460,13 +1465,34 @@ async function checkUpdate(manual){
   try{
     const r=await fetch(UPD_JSON+"?t="+Date.now(),{cache:"no-store"}); const j=await r.json();
     if((j.code||0)>APP_CODE){
-      $("#updGet").hidden=false; $("#updGet").href=UPD_APK+"?v="+j.code; $("#updGet").textContent="Download Version "+j.version;
-      $("#gear").classList.add("has-update");
-      msg.textContent=(j.notes?j.notes+" ":"")+"After it downloads, tap it and choose Install. Stars and progress stay.";
-    } else { $("#updGet").hidden=true; $("#gear").classList.remove("has-update"); if(manual) msg.textContent="You have the newest version."; }
+      updInfo=j; $("#gear").classList.add("has-update");
+      $("#updWeb").href=UPD_APK+"?v="+j.code;
+      if(canSelfUpdate()){ $("#updGet").hidden=false; $("#updGet").textContent="Update to Version "+j.version; $("#updWeb").hidden=true;
+        msg.textContent=(j.notes?j.notes+" ":"")+"The update downloads here, then Android asks you to tap Install. Stars and progress stay."; }
+      else { $("#updGet").hidden=true; $("#updWeb").hidden=false; $("#updWeb").textContent="Download Version "+j.version;
+        msg.textContent=(j.notes?j.notes+" ":"")+"After it downloads, tap it and choose Install. Stars and progress stay."; }
+    } else { $("#updGet").hidden=true; $("#updWeb").hidden=true; $("#gear").classList.remove("has-update"); if(manual) msg.textContent="You have the newest version."; }
   }catch(e){ if(manual) msg.textContent="Couldn't check. Make sure the phone is online."; }
 }
 $("#updCheck").onclick=()=>checkUpdate(true);
+$("#updGet").onclick=()=>{
+  if(!updInfo||!canSelfUpdate()) return;
+  $("#updGet").hidden=true; $("#updProg").hidden=false; $("#updBar").style.width="0%";
+  $("#updMsg").textContent="Downloading… 0%";
+  AndroidApp.install(UPD_RAW+"?v="+updInfo.code);
+};
+// The Android app reports download and install progress here
+window.LRUpdate={
+  progress(p){ $("#updBar").style.width=p+"%"; $("#updMsg").textContent="Downloading… "+p+"%"; },
+  status(s,detail){
+    const m=$("#updMsg");
+    if(s==="installing") m.textContent="Installing…";
+    else if(s==="confirm") m.textContent="Tap Install on the screen that opened. If Android asks, allow this app to install updates, then come back and tap Update again.";
+    else if(s==="done") m.textContent="Updated!";
+    else if(s==="cancelled"){ m.textContent="Update cancelled."; $("#updProg").hidden=true; $("#updGet").hidden=false; }
+    else { m.textContent="The update didn't finish"+(detail?" ("+detail+")":"")+". Try again, or download it in the browser."; $("#updProg").hidden=true; $("#updGet").hidden=false; $("#updWeb").hidden=false; }
+  }
+};
 setTimeout(()=>checkUpdate(false),2500);
 
 /* ---------- Wiring ---------- */
