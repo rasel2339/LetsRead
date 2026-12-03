@@ -1,0 +1,5 @@
+dist/
+tools/bin/
+voice/cache
+__pycache__/
+*.wav
