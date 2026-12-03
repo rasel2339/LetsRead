@@ -752,6 +752,9 @@ SCHOOL=[ENG,WB,SPELL,GRUF,CAT,WILD,LADY]
 def speech(q):
     """The parts the voice says for a question."""
     return q.get("v") or [spk(q["q"])]
+def no_opt_voice(q):
+    """Spelling questions: reading the choices aloud would give the answer away."""
+    return bool(q.get("s")) or bool(re.search(r"spell|^Add |fill the gap|Tap the word|letter|s or es|magic e",q["q"],re.I))
 def texts():
     out=["Lesson complete! Great work!","Round complete! Great work!","That's right!","Not quite. Try again!"]
     for b in SCHOOL:
@@ -761,7 +764,7 @@ def texts():
             for q in l["q"]:
                 out+=speech(q)
                 if q.get("s"): out.append(q["s"])
-                if q["t"]=="mcq":
+                if q["t"]=="mcq" and not no_opt_voice(q):
                     for o in q["o"]:
                         if re.search(r"[A-Za-z]",o) and len(o)>1: out.append(o)
                 elif q["t"]=="build": out.append(q["w"])

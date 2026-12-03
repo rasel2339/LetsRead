@@ -1347,8 +1347,9 @@ function renderSchoolQ(){
   let body="";
   if(q.t==="mcq"){
     const opts=shuffle(q.o.map((o,k)=>({o,k})));
+    const voiceOpts = !(q.s || /spell|^Add |fill the gap|Tap the word|letter|s or es|magic e/i.test(q.q));   // no read-aloud for spelling choices
     body=`<div class="list opts qopts ${q.big?"bigopts":""}">${opts.map(({o,k})=>`<div class="row opt" role="button" tabindex="0" data-k="${k}">
-      ${hasWords(o)&&o.length>1?`<button class="ohear" data-say="${o.replace(/"/g,"&quot;")}" aria-label="Hear ${o.replace(/"/g,"")}">${icon("speaker")}</button>`:""}
+      ${voiceOpts&&hasWords(o)&&o.length>1?`<button class="ohear" data-say="${o.replace(/"/g,"&quot;")}" aria-label="Hear ${o.replace(/"/g,"")}">${icon("speaker")}</button>`:""}
       <span class="grow">${o}</span>${icon("check-circle","mark ok")}${icon("x-circle","mark no")}</div>`).join("")}</div>`;
   } else if(q.t==="build"||q.t==="order"){
     const parts = q.t==="build" ? shuffle([...q.w.split(""),...(q.x||[])]) : shuffle(q.w);
