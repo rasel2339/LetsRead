@@ -353,6 +353,9 @@ input[type=range]::-moz-range-thumb{width:38px;height:24px;border:0;border-radiu
 .seqrow .num{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 17px/1 var(--ui);border:2px solid var(--sep);color:var(--tint)}
 .seqrow.picked .num{background:var(--tint);border-color:var(--tint);color:#fff}
 .seqrow.picked{background:color-mix(in srgb,var(--tint) 8%,transparent)}
+.updtoast{position:fixed;z-index:70;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 18px;
+  border-radius:999px;font:600 15px/1 var(--ui);color:var(--green);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .4s var(--spring),fade .4s 4.8s reverse forwards;white-space:nowrap}
+.updtoast .ic{width:20px;height:20px}
 /* Celebration balloons */
 .balloon{position:fixed;bottom:-170px;z-index:95;pointer-events:auto;cursor:pointer;will-change:transform;touch-action:manipulation}
 .balloon .sway{animation:sway var(--sw,2.4s) ease-in-out infinite alternate;transform-origin:50% 0}
@@ -1475,6 +1478,10 @@ async function checkUpdate(manual){
   }catch(e){ if(manual) msg.textContent="Couldn't check. Make sure the phone is online."; }
 }
 $("#updCheck").onclick=()=>checkUpdate(true);
+// After an update, say so once on the first screen
+(function(){ if(!APP_CODE) return; const last=store.get("lastCode",0); store.set("lastCode",APP_CODE);
+  if(last && last<APP_CODE){ const t=document.createElement("div"); t.className="cell updtoast"; t.setAttribute("role","status");
+    t.innerHTML=`${icon("check-circle")}<span>Updated to version ${APP_VER}</span>`; document.body.appendChild(t); setTimeout(()=>t.remove(),5200); } })();
 $("#updGet").onclick=()=>{
   if(!updInfo||!canSelfUpdate()) return;
   $("#updGet").hidden=true; $("#updProg").hidden=false; $("#updBar").style.width="0%";
