@@ -1746,6 +1746,15 @@ let uiPending=false;
 new MutationObserver(()=>{ if(uiPending) return; uiPending=true; requestAnimationFrame(()=>{ uiPending=false; postUI(); }); })
   .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","style"]});
 window.LR = {
+  /** Android back button: close what is open, or go one screen back. Returns true when handled. */
+  back(){
+    for(const id of ["confirm","gate"]){ const el=document.getElementById(id); if(el.classList.contains("open")){ const c=el.querySelector("#cfNo,#gateCancel"); c?c.click():el.classList.remove("open"); return true; } }
+    if($("#modal").classList.contains("open")){ $("#modal").classList.remove("open"); return true; }
+    if($("#app").style.display==="none") return false;                    // start screen: leave the app
+    const nb=document.querySelector("#card .navback"); if(nb){ nb.click(); return true; }
+    if(state.mode!=="sentences" || $("#app").classList.contains("practice") || $("#app").classList.contains("school")){ LR.tab("sentences"); window.scrollTo(0,0); return true; }
+    return false;                                                         // Read tab is the first page
+  },
   tab(m){ const b=document.querySelector(`#tabbar button[data-m="${m}"]`); if(b) b.click(); },
   tap(id){ const e=document.getElementById(id); if(e) e.click(); },
   start(){ const b=$("#startBtn"); if($("#app").style.display==="none") b.click(); },

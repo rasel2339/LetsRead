@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Window;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -63,6 +64,17 @@ public class MainActivity extends Activity {
     void js(final String code) {
         runOnUiThread(new Runnable() {
             public void run() { if (web != null) web.evaluateJavascript("window.LRUpdate&&" + code, null); }
+        });
+    }
+
+    /** Back goes to the previous screen in the app; only on the first screen does it leave the app. */
+    @Override
+    public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.LR&&LR.back)?String(LR.back()):'false'", new ValueCallback<String>() {
+            public void onReceiveValue(String handled) {
+                if (!"\"true\"".equals(handled)) MainActivity.super.onBackPressed();
+            }
         });
     }
 
